@@ -34,6 +34,9 @@ on:
         description: "Newline-separated KEY=VALUE pairs for the build step."
         required: false
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     name: Build & Test
@@ -68,7 +71,7 @@ jobs:
 
       - name: Setup pnpm
         if: steps.pm.outputs.manager == 'pnpm'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: ${{ steps.pnpm-ver.outputs.version }}
 
@@ -115,16 +118,17 @@ jobs:
 
       - name: Build
         shell: bash
-        # `build-env` arrives as newline-separated KEY=VALUE and is written to
-        # GITHUB_ENV rather than interpolated into the run block, so a value never
-        # appears in the command line the log echoes.
+        # `build-env` arrives as newline-separated KEY=VALUE and is exported in this
+        # step only. GITHUB_ENV would not reach this step, and the runner prints
+        # what it holds at the top of every later one, where only the whole
+        # KEY=VALUE line is masked.
+        env:
+          BUILD_ENV: ${{ secrets.build-env }}
         run: |
-          if [ -n "${{ secrets.build-env }}" ]; then
-            while IFS= read -r line; do
-              [ -z "$line" ] && continue
-              echo "$line" >> "$GITHUB_ENV"
-            done <<< "${{ secrets.build-env }}"
-          fi
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            export "${line?}"
+          done <<< "$BUILD_ENV"
           if grep -q '"build"' package.json; then
             ${{ steps.pm.outputs.manager }} run build
           fi

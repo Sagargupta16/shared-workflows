@@ -8,7 +8,7 @@ There is nothing to install or build. The repo is YAML workflows plus one JSON p
 
 ## Before you open a PR
 
-CI (`.github/workflows/lint.yml`) runs [actionlint](https://github.com/rhysd/actionlint) through `raven-actions/actionlint@v2` on every push to `main` and every pull request. Run it from the repo root:
+CI (`.github/workflows/lint.yml`) runs [actionlint](https://github.com/rhysd/actionlint) through `raven-actions/actionlint` on every push to `main` and every pull request. Run it from the repo root:
 
 ```bash
 actionlint
