@@ -26,6 +26,11 @@
 			"automergeType": "pr",
 			"automergeStrategy": "squash",
 			"labels": ["dependencies", "auto-merge"]
+		},
+		{
+			"description": "npm releases wait three days: auto-merge would otherwise take a bad release within minutes, and pnpm refuses packages younger than a day, which turned fresh PRs red. Security fixes do not wait (vulnerabilityAlerts resets this).",
+			"matchDatasources": ["npm"],
+			"minimumReleaseAge": "3 days"
 		}
 	],
 	"vulnerabilityAlerts": {

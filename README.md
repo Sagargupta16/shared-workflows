@@ -24,6 +24,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     uses: Sagargupta16/shared-workflows/.github/workflows/node-ci.yml@v1
@@ -32,6 +35,10 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: build
     uses: Sagargupta16/shared-workflows/.github/workflows/deploy-gh-pages.yml@v1
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     with:
       output-dir: dist
 
